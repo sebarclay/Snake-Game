@@ -1,4 +1,5 @@
 #include <curses.h>
+#include <locale.h>
 
 
 // Creates structure that holds the x and y coordinates
@@ -7,15 +8,21 @@ typedef struct{
     int y; // Vertical
 } Position; // data type that labels the position x,y
 
-// Function that will be used to initialize the game
-void init_game(){
+// Tracks the snake's length
+int snake_length = 2;
+
+// Creates array to store each snake segment
+Position segments[100];
+
+
+// Function that used to initialize the game
+WINDOW *init_game(){
     //initialize screen
     WINDOW *win = initscr();
 
-    //take player input
-    keypad(win, true);
-    nodelay(win, true); // Keeps running without user input
-    curse_set(0); // hides cursor 
+    keypad(win, true); // takes player input
+    nodelay(win, true); // Keeps running even without user input
+    curs_set(0); // hides cursor 
     return win;
     
 }
@@ -26,7 +33,7 @@ void player_input(WINDOW *win, Position *dir) {
     int pressed = wgetch(win);// Checks to see which key the player pressed
 
     if (pressed == KEY_LEFT) { // Checks if the left arrow was pressed
-        if (dir->x == 1){} // Prevents snake from going in the reverse direction
+        if (dir->x == 1) // Prevents snake from going in the reverse direction
         return;
         dir->x = -1; // Sets horizontal direction left 
         dir->y = 0;
@@ -54,13 +61,45 @@ void player_input(WINDOW *win, Position *dir) {
     }
 }
 
+// Function to update the snake's position, takes in head and direction
+void update_snake(Position *head, Position dir){
+
+    // Moves through the snake body starting at the tail
+    for (int i = snake_length - 1; i > 0; i--){
+        segments[i] = segments[i-1]; // Copies the previous segment position into current
+    }
+
+    segments[0] = *head; // Sets first segment equal to the head
+    head->x += dir.x; // points to x, moves the head direction horizontally
+    head->y += dir.y; // points to y, moves the head direction vertically
+}
+
 int main(){
 
+    setlocale(LC_ALL, ""); // Allows for the terminal to display emojis
+    int screen_width = 20; // Sets game area width
+    int screen_height = 20; // Sets game area height
+
+
     // intialize game function
+    WINDOW *win = init_game();
 
-    //Call the player_input function
+    // Creates the snake's head at starting position
+    Position head = {2,0};
+    Position dir = {1,0}; // Sets starting direction
+    // Draw each body segment using the green circle emoji 
+    for (int i = 0; i < snake_length; i++) {
+        mvaddstr(segments[i].y, segments[i].x * 2, "🟢");
+    }
+    mvaddstr(head.y, head.x * 2, "🟢");
 
 
+
+    // Keeps running game until collision occurs
+    while (1){
+        player_input(win, &dir); // Gets the player's input
+        update_snake(&head, dir); // Updates the position of the snake
+    }
 
 
 
