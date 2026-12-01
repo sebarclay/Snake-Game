@@ -13,6 +13,9 @@ typedef struct{
 // Tracks the snake's length
 int snake_length = 2;
 
+// Tracks the player score
+int score = 0;
+
 // Creates array to store each snake segment
 Position segments[100];
 
@@ -105,6 +108,8 @@ void spawn_apple(Position *apple, int screen_width, int screen_height){
 // Draws the snake and apple on screen
 void draw_snake(Position head, Position apple) {
 
+    mvprintw(21, 0, "Score: %d", score);
+
     // Draws the apple emoji 
      mvaddstr(apple.y, apple.x * 2, "🍎");
 
@@ -151,7 +156,8 @@ int main(){
         // Checks if the snake touches the apple
         if (head.x == apple.x && head.y == apple.y) {
             // Increases the body by one
-            snake_length++; 
+            snake_length++;
+            score++; 
             // Generates new apple position
             spawn_apple(&apple, screen_width, screen_height);
         }
