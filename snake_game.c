@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <time.h>
 #include <unistd.h>
+#include <stdio.h> 
 
 // Creates structure that holds the x and y coordinates (SB)
 typedef struct{
@@ -105,19 +106,34 @@ void spawn_apple(Position *apple, int screen_width, int screen_height){
 }
 
 
-// Draws the snake and apple on screen
-void draw_snake(Position head, Position apple) {
+void draw_snake(Position head, Position apple, int screen_width, int screen_height) {
 
-    mvprintw(21, 0, "Score: %d", score);
-
-    // Draws the apple emoji 
-     mvaddstr(apple.y, apple.x * 2, "🍎");
-
-    // Draws each body segment using the green circle emoji 
-    for (int i = 0; i < snake_length; i++) {
-        mvaddstr(segments[i].y, segments[i].x * 2, "🟢");
+    //Draws the border around the playing area
+    int border_width = (screen_width + 1) * 2;
+    for (int x = 0; x <= border_width; x++) {
+        mvaddch(0, x, '-');
+        mvaddch(screen_height + 1, x, '-');
     }
-    mvaddstr(head.y, head.x * 2, "🟢"); // Draws the snake head
+    for (int y = 0; y <= screen_height + 1; y++) {
+        mvaddch(y, 0, '|');
+        mvaddch(y, border_width, '|');
+    }
+    mvaddch(0, 0, '+');
+    mvaddch(0, border_width, '+');
+    mvaddch(screen_height + 1, 0, '+');
+    mvaddch(screen_height + 1, border_width, '+');
+
+    // score is positioned below the border
+    mvprintw(screen_height + 2, 0, "Score: %d", score);
+
+    // offset apple coordinates by 1 to account for border
+    mvaddstr(apple.y + 1, (apple.x + 1) * 2, "🍎");
+
+    // offset body and head coordinates by 1 to account for border
+    for (int i = 0; i < snake_length; i++) {
+        mvaddstr(segments[i].y + 1, (segments[i].x + 1) * 2, "🟢");
+    }
+    mvaddstr(head.y + 1, (head.x + 1) * 2, "🟢"); // Draws the snake head
 }
 
 
@@ -125,8 +141,8 @@ void draw_snake(Position head, Position apple) {
 int main(){
 
     setlocale(LC_ALL, ""); // Allows for the terminal to display emojis
-    int screen_width = 20; // Sets game area width
-    int screen_height = 20; // Sets game area height
+    int screen_width = 60; // Sets game area width
+    int screen_height = 30; // Sets game area height
 
     srand(time(NULL)); // Initializes random number generation to spawn the random apple position
 
@@ -153,6 +169,23 @@ int main(){
         player_input(win, &dir); // Check key the player inputs
         update_snake(&head, dir); // Function to update the snake's position
 
+        // Ends the game if the snake hits a wall
+        if (head.x < 0 || head.x >= screen_width || head.y < 0 || head.y >= screen_height) {
+            break;
+        }
+
+        //Ends the game if the snake runs into itself
+        bool dead = false;
+        for (int i = 0; i < snake_length; i++) {
+            if (head.x == segments[i].x && head.y == segments[i].y) {
+                dead = true;
+                break;
+            }
+        }
+        if (dead) {
+            break;
+        }
+
         // Checks if the snake touches the apple
         if (head.x == apple.x && head.y == apple.y) {
             // Increases the body by one
@@ -163,13 +196,16 @@ int main(){
         }
 
         erase(); // erases the previous screen drawing
-        draw_snake(head, apple); // Draws the updated snake and apple position
+        //passes screen dimensions to draw border
+        draw_snake(head, apple, screen_width, screen_height); // Draws the updated snake, apple, and border
         refresh(); // Displays the updated screen
         usleep(125000); // Pauses snake before moving again in microseconds (smoother movement)
     
     }
 
     endwin(); // Closes the terminal
+    // prints final score after ending ncurses
+    printf("Game over! Final score: %d\n", score);
 
     return 0; // Ends the program
 }
