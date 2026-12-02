@@ -75,7 +75,6 @@ void player_input(WINDOW *win, Position *dir) {
 
 // Function to update the snake's position, takes in head and direction
 void update_snake(Position *head, Position dir){
-
     // Moves through the snake body starting at the tail
     for (int i = snake_length - 1; i > 0; i--){
         segments[i] = segments[i-1]; // Copies the previous segment position into current
@@ -139,7 +138,7 @@ void draw_snake(Position head, Position apple, int screen_width, int screen_heig
 
 // Main function
 int main(){
-
+    bool wingame = false;
     setlocale(LC_ALL, ""); // Allows for the terminal to display emojis
     int screen_width = 60; // Sets game area width
     int screen_height = 30; // Sets game area height
@@ -166,6 +165,10 @@ int main(){
 
     // Keep running the game until a collision occurs
     while (1) {
+        if (snake_length >= (((2 * screen_width) + (2 * screen_height)) / 2)){
+            wingame = true;
+            break;
+        }
         player_input(win, &dir); // Check key the player inputs
         update_snake(&head, dir); // Function to update the snake's position
 
@@ -205,7 +208,11 @@ int main(){
 
     endwin(); // Closes the terminal
     // prints final score after ending ncurses
-    printf("Game over! Final score: %d\n", score);
-
+    if(wingame){
+        printf("Victory! Final score: %d\n", score);
+    }
+    else{
+        printf("Game over! Final score: %d\n", score);
+    }
     return 0; // Ends the program
 }
